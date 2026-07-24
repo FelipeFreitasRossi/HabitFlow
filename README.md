@@ -107,7 +107,7 @@ O HabitFlow está hospedado no **Render** (plano gratuito).
 ### Passos
 
 1. **Clone o repositório**  
-   git clone https://github.com/seu-usuario/habitflow.git
+   git clone https://github.com/FelipeFreitasRossi/habitflow.git
    cd habitflow
 Crie um ambiente virtual
 
@@ -272,7 +272,7 @@ HabitFlow is hosted on **Render** (free tier).
 ### Steps
 
 1. **Clone the repository**
-   git clone https://github.com/your-username/habitflow.git
+   git clone https://github.com/FelipeFreitasRossi/habitflow.git
    cd habitflow
 Create a virtual environment
 
