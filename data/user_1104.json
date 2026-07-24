@@ -1,0 +1,36 @@
+{
+  "user": {
+    "name": "Felipe de Freitas Rossi",
+    "email": "lipeferossi@gmail.com"
+  },
+  "habits": [
+    {
+      "id": 1,
+      "name": "Beber 2l de agua",
+      "category": "Geral",
+      "order": 0,
+      "history": [
+        "2026-07-23"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Estudar",
+      "category": "Estudo",
+      "order": 1,
+      "history": [
+        "2026-07-23"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Tomar remedio",
+      "category": "Sa\u00fade",
+      "order": 2,
+      "history": [
+        "2026-07-23"
+      ]
+    }
+  ],
+  "next_id": 4
+}

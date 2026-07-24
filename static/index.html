@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow</title>
+    <link rel="manifest" href="/manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loaderWrapper" class="loader-wrapper">
+        <div class="loader"><span><span></span><span></span><span></span><span></span></span>
+            <div class="base"><span></span><div class="face"></div></div>
+        </div>
+        <div class="longfazers"><span></span><span></span><span></span><span></span></div>
+        <p class="loading-text" data-i18n="loading">Carregando...</p>
+    </div>
+
+    <!-- TELA DE LOGIN -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-icon"><i class="fas fa-seedling" style="color: #34d399; font-size: 3rem;"></i></div>
+            <h1 class="login-title" data-i18n="app_name">HabitFlow</h1>
+            <p class="login-subtitle" id="loginSubtitle" data-i18n="login_msg">Entre com seu PIN</p>
+            <div id="loginForm">
+                <input type="password" id="pinInput" placeholder="PIN (4 dígitos)" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-i18n-placeholder="pin">
+                <button id="loginBtn" class="login-btn" data-i18n="login">Entrar</button>
+            </div>
+            <div id="registerForm" style="display: none;">
+                <input type="text" id="registerName" placeholder="Nome" data-i18n-placeholder="name">
+                <input type="password" id="registerPin" placeholder="Crie um PIN (4 dígitos)" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-i18n-placeholder="register_pin_placeholder">
+                <button id="registerBtn" class="login-btn" data-i18n="register">Cadastrar</button>
+            </div>
+            <div style="margin-top: 1rem;">
+                <button id="toggleAuthBtn" class="toggle-auth-btn" data-i18n="toggle_auth">Novo por aqui? Cadastre-se</button>
+            </div>
+            <div id="loginError" class="login-error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div id="mainContent" class="container" style="display: none;">
+
+        <!-- HEADER COM HAMBÚRGUER -->
+        <header class="main-header">
+            <div class="header-left">
+                <input type="checkbox" id="menuToggle" />
+                <label for="menuToggle" class="toggle">
+                    <div class="bars" id="bar1"></div>
+                    <div class="bars" id="bar2"></div>
+                    <div class="bars" id="bar3"></div>
+                </label>
+                <h1><i class="fas fa-seedling" style="color: #34d399; margin-right: 12px;"></i><span id="appName" data-i18n="app_name">HabitFlow</span></h1>
+            </div>
+            <div class="header-right">
+                <span id="userDisplay" style="color: #94a3b8; font-size: 0.9rem;"></span>
+                <button id="logoutBtn" class="logout-btn" title="Sair" data-i18n-title="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar">
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" data-page="dashboard" class="active">
+                            <i class="fas fa-home"></i>
+                            <span data-i18n="dashboard">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="profile">
+                            <i class="fas fa-user"></i>
+                            <span data-i18n="profile">Perfil</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="settings">
+                            <i class="fas fa-cog"></i>
+                            <span data-i18n="settings">Configurações</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- OVERLAY -->
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- PÁGINAS -->
+        <div class="page-container">
+
+            <!-- DASHBOARD -->
+            <section id="page-dashboard" class="page active">
+                <p id="appSubtitle" data-i18n="subtitle">Transforme seus dias com pequenos passos.</p>
+                <div class="stats-panel" id="statsPanel">
+                    <div class="stat-card"><i class="fas fa-layer-group stat-icon"></i><span class="stat-label" data-i18n="total">Total</span><span class="stat-number" id="totalHabits">0</span></div>
+                    <div class="stat-card"><i class="fas fa-calendar-check stat-icon"></i><span class="stat-label" data-i18n="done_today">Feitos Hoje</span><span class="stat-number" id="doneToday">0</span></div>
+                    <div class="stat-card"><i class="fas fa-fire stat-icon"></i><span class="stat-label" data-i18n="best_streak">Melhor Ofensiva</span><span class="stat-number" id="bestStreak">0</span></div>
+                </div>
+                <div class="add-section">
+                    <div class="add-row">
+                        <input type="text" id="habitInput" placeholder="Ex: Beber 2L de água" data-i18n-placeholder="new_habit_placeholder">
+                        <button id="addBtn" class="add-btn"><i class="fas fa-plus"></i> <span data-i18n="add_habit">Adicionar</span></button>
+                    </div>
+                    <div class="category-selector">
+                        <span class="category-label" data-i18n="category">Categoria:</span>
+                        <button id="categoryPickerBtn" class="category-picker"><span id="selectedCategoryDisplay">Geral</span> <i class="fas fa-chevron-down"></i></button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <span class="category-label" data-i18n="filter">Filtrar:</span>
+                    <button id="filterPickerBtn" class="category-picker"><span id="selectedFilterDisplay">Todas</span> <i class="fas fa-chevron-down"></i></button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem; justify-content: flex-end;">
+                    <button id="checkAllBtn" class="toolbar-btn"><i class="fas fa-check-double"></i> <span data-i18n="checkin">Check-in</span></button>
+                    <div style="display: flex; gap: 0.4rem;">
+                        <button id="exportCsvBtn" class="toolbar-btn" style="background: rgba(6,182,212,0.2); color: #06b6d4;"><i class="fas fa-file-csv"></i> CSV</button>
+                        <button id="exportXlsxBtn" class="toolbar-btn" style="background: rgba(52,211,153,0.2); color: #34d399;"><i class="fas fa-file-excel"></i> Excel</button>
+                    </div>
+                    <button id="shareBtn" class="toolbar-btn" style="background: rgba(168,85,247,0.2); color: #a855f7;"><i class="fas fa-share-alt"></i> <span data-i18n="share">Compartilhar</span></button>
+                </div>
+                <div id="habitList" class="habit-list"></div>
+                <div class="chart-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <h3><i class="fas fa-chart-line" style="color: #06b6d4; margin-right: 10px;"></i><span data-i18n="progress_weekly">Progresso Semanal</span></h3>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button id="weekPrevBtn" class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                            <span id="weekLabel" style="color: #94a3b8; font-size: 0.8rem;"></span>
+                            <button id="weekNextBtn" class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+                <div class="calendar-container">
+                    <h3><i class="fas fa-calendar-alt" style="color: #f472b6; margin-right: 10px;"></i><span data-i18n="history_monthly">Histórico Mensal</span></h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <button id="monthPrevBtn" class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                        <span id="monthLabel" style="color: #e0e0e0; font-weight: 500;"></span>
+                        <button id="monthNextBtn" class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+            </section>
+
+            <!-- PERFIL -->
+            <section id="page-profile" class="page">
+                <h2 class="page-title"><i class="fas fa-user-circle" style="color: #a855f7; margin-right: 12px;"></i><span data-i18n="profile">Meu Perfil</span></h2>
+                <div class="profile-card">
+                    <form id="profileForm" class="profile-form">
+                        <div class="form-group">
+                            <label for="profileName" data-i18n="name">Nome</label>
+                            <input type="text" id="profileName" placeholder="Seu nome" data-i18n-placeholder="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail" data-i18n="email">E-mail</label>
+                            <input type="email" id="profileEmail" placeholder="seu@email.com" data-i18n-placeholder="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="profilePin" data-i18n="pin">PIN (4 dígitos)</label>
+                            <input type="password" id="profilePin" placeholder="****" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-i18n-placeholder="pin">
+                        </div>
+                        <button type="submit" class="btn-primary"><i class="fas fa-save"></i> <span data-i18n="save">Salvar Alterações</span></button>
+                    </form>
+                    <div id="profileMessage" class="profile-message"></div>
+                </div>
+            </section>
+
+            <!-- CONFIGURAÇÕES -->
+            <section id="page-settings" class="page">
+                <h2 class="page-title"><i class="fas fa-sliders-h" style="color: #06b6d4; margin-right: 12px;"></i><span data-i18n="settings">Configurações</span></h2>
+                <div class="settings-card">
+                    <div class="settings-group">
+                        <label data-i18n="language">Idioma / Language</label>
+                        <button id="languagePickerBtn" class="category-picker" style="width: 100%; justify-content: space-between;">
+                            <span id="selectedLanguageDisplay">Português</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.5rem;">
+                        <button id="themeToggle" class="btn-secondary"><i class="fas fa-moon"></i> <span data-i18n="theme">Alternar Tema</span></button>
+                    </div>
+                </div>
+            </section>
+
+        </div><!-- .page-container -->
+    </div><!-- #mainContent -->
+
+    <!-- MODAIS -->
+    <div id="categoryModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-icon"><i class="fas fa-tags" style="color: #a855f7; font-size: 2rem;"></i></div>
+            <h3 class="modal-title" data-i18n="category">Selecione uma categoria</h3>
+            <p class="modal-message" data-i18n="category_msg">Escolha a categoria do seu novo hábito.</p>
+            <div class="category-grid" id="categoryGrid"></div>
+            <div style="margin-top: 1.5rem;"><button id="categoryModalCancel" class="modal-btn modal-btn-cancel" style="width:100%;justify-content:center;"><i class="fas fa-times"></i> <span data-i18n="cancel">Cancelar</span></button></div>
+        </div>
+    </div>
+
+    <div id="filterModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-icon"><i class="fas fa-filter" style="color: #06b6d4; font-size: 2rem;"></i></div>
+            <h3 class="modal-title" data-i18n="filter">Filtrar por categoria</h3>
+            <p class="modal-message" data-i18n="filter_msg">Selecione uma categoria para visualizar apenas hábitos dela.</p>
+            <div class="category-grid" id="filterGrid"></div>
+            <div style="margin-top: 1.5rem;"><button id="filterModalCancel" class="modal-btn modal-btn-cancel" style="width:100%;justify-content:center;"><i class="fas fa-times"></i> <span data-i18n="cancel">Cancelar</span></button></div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-icon"><i class="fas fa-trash-alt" style="color: #ef4444; font-size: 2.5rem;"></i></div>
+            <h3 class="modal-title" data-i18n="confirm_delete">Excluir hábito?</h3>
+            <p class="modal-message" data-i18n="confirm_delete_msg">Tem certeza que deseja remover este hábito? Esta ação não pode ser desfeita.</p>
+            <div class="modal-actions">
+                <button id="modalCancelBtn" class="modal-btn modal-btn-cancel"><i class="fas fa-times"></i> <span data-i18n="cancel">Cancelar</span></button>
+                <button id="modalConfirmBtn" class="modal-btn modal-btn-danger"><i class="fas fa-trash"></i> <span data-i18n="delete">Excluir</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE IDIOMA -->
+    <div id="languageModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-icon"><i class="fas fa-globe" style="color: #06b6d4; font-size: 2rem;"></i></div>
+            <h3 class="modal-title" data-i18n="language">Selecione o idioma</h3>
+            <p class="modal-message" data-i18n="language_msg">Escolha o idioma da aplicação.</p>
+            <div class="category-grid" id="languageGrid"></div>
+            <div style="margin-top: 1.5rem;"><button id="languageModalCancel" class="modal-btn modal-btn-cancel" style="width:100%;justify-content:center;"><i class="fas fa-times"></i> <span data-i18n="cancel">Cancelar</span></button></div>
+        </div>
+    </div>
+
+    <!-- SNACKBAR & CONFETTI -->
+    <div id="snackbar" class="snackbar"></div>
+    <canvas id="confettiCanvas"></canvas>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
